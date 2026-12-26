@@ -1,4 +1,4 @@
-```javascript
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 
 import {
@@ -7,26 +7,28 @@ import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
-  updateProfile,
   sendPasswordResetEmail,
+  updateProfile,
   setPersistence,
   browserLocalPersistence,
   browserSessionPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-/* ==================================
-   1. FIREBASE CONFIGURATION
-================================== */
-
+// FIREBASE CONFIGURATION
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.firebasestorage.app",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDqg2Gilk9kDiXMoxTKfl_CY3AjhOeYvbA",
+  authDomain: "rochelle-d94ba.firebaseapp.com",
+  projectId: "rochelle-d94ba",
+  storageBucket: "rochelle-d94ba.firebasestorage.app",
+  messagingSenderId: "1054612100252",
+  appId: "1:1054612100252:web:23cbe2181f454df131c959",
+  measurementId: "G-D767H7DJXK"
 };
 
+// YOUR GOOGLE SITES LANDING PAGE
+const LANDING_URL = "https://sites.google.com/view/rochellemacasocol/home";
+
+// INITIALIZE FIREBASE
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const googleProvider = new GoogleAuthProvider();
@@ -35,148 +37,113 @@ googleProvider.setCustomParameters({
   prompt: "select_account"
 });
 
-/* ==================================
-   2. PAGE CONFIGURATION
-================================== */
-
-// Replace with your actual Google Sites landing page.
-const LANDING_URL = "YOUR_LANDING_PAGE_URL";
-
-/* ==================================
-   3. ELEMENTS
-================================== */
-
-const form = document.getElementById("authForm");
-const nameField = document.getElementById("nameField");
-const confirmField = document.getElementById("confirmField");
-const loginOptions = document.getElementById("loginOptions");
-
-const nameInput = document.getElementById("name");
-const emailInput = document.getElementById("email");
-const passwordInput = document.getElementById("password");
-const confirmInput = document.getElementById("confirmPassword");
+// HTML ELEMENTS
+const authForm = document.getElementById("authForm");
+const fullName = document.getElementById("fullName");
+const email = document.getElementById("email");
+const password = document.getElementById("password");
+const confirmPassword = document.getElementById("confirmPassword");
 
 const submitBtn = document.getElementById("submitBtn");
 const googleBtn = document.getElementById("googleBtn");
 const message = document.getElementById("message");
 
-const signupTab = document.getElementById("signupTab");
-const loginTab = document.getElementById("loginTab");
+const rememberMe = document.getElementById("rememberMe");
+const forgotPassword = document.getElementById("forgotPassword");
+const passwordToggle = document.getElementById("passwordToggle");
+
+const nameGroup = document.getElementById("nameGroup");
+const confirmGroup = document.getElementById("confirmGroup");
+const rememberRow = document.getElementById("rememberRow");
+
+const signInTab = document.getElementById("signInTab");
+const signUpTab = document.getElementById("signUpTab");
+const switchText = document.getElementById("switchText");
 
 const formTitle = document.getElementById("formTitle");
 const formSubtitle = document.getElementById("formSubtitle");
-const switchText = document.getElementById("switchText");
-const switchBtn = document.getElementById("switchBtn");
 
-const forgotPassword = document.getElementById("forgotPassword");
-const remember = document.getElementById("remember");
-
-let isSignup = true;
+let mode = "signup";
 let busy = false;
 
-/* ==================================
-   4. FIREBASE PERSISTENCE
-================================== */
-
-await setPersistence(auth, browserLocalPersistence);
-
-/* ==================================
-   5. MESSAGE HANDLER
-================================== */
-
+// DISPLAY MESSAGE
 function showMessage(text, type = "error") {
   message.textContent = text;
-  message.className = "message " + type;
+  message.className = `message show ${type}`;
 }
 
-/* ==================================
-   6. REDIRECT AFTER AUTHENTICATION
-================================== */
-
-function redirectToLanding() {
-  window.location.replace(LANDING_URL);
+function clearMessage() {
+  message.textContent = "";
+  message.className = "message";
 }
 
-/* ==================================
-   7. LOADING STATE
-================================== */
+// BUTTON LOADING
+function setBusy(value) {
+  busy = value;
+  submitBtn.disabled = value;
+  googleBtn.disabled = value;
 
-function setLoading(loading, text = "") {
-  busy = loading;
-  submitBtn.disabled = loading;
-  googleBtn.disabled = loading;
-
-  submitBtn.textContent = loading
-    ? text
-    : isSignup ? "CREATE ACCOUNT →" : "SIGN IN →";
+  submitBtn.textContent = value
+    ? "PLEASE WAIT..."
+    : mode === "signup"
+      ? "CREATE ACCOUNT"
+      : "SIGN IN";
 }
 
-/* ==================================
-   8. SWITCH SIGNUP / SIGNIN
-================================== */
+// AUTH MODE
+function setMode(newMode) {
+  mode = newMode;
+  clearMessage();
 
-function setMode(signup) {
-  isSignup = signup;
+  const isSignup = mode === "signup";
 
-  signupTab.classList.toggle("active", signup);
-  loginTab.classList.toggle("active", !signup);
+  nameGroup.classList.toggle("hidden", !isSignup);
+  confirmGroup.classList.toggle("hidden", !isSignup);
+  rememberRow.classList.toggle("hidden", isSignup);
+  forgotPassword.classList.toggle("hidden", isSignup);
 
-  nameField.style.display = signup ? "block" : "none";
-  confirmField.style.display = signup ? "block" : "none";
-  loginOptions.style.display = signup ? "none" : "flex";
+  fullName.required = isSignup;
+  confirmPassword.required = isSignup;
 
-  nameInput.required = signup;
-  confirmInput.required = signup;
+  password.autocomplete = isSignup ? "new-password" : "current-password";
 
-  formTitle.innerHTML = signup
-    ? 'Create your <em>account.</em>'
-    : 'Welcome <em>back.</em>';
+  signUpTab.classList.toggle("active", isSignup);
+  signInTab.classList.toggle("active", !isSignup);
 
-  formSubtitle.textContent = signup
-    ? "Enter your details and become part of our story."
-    : "Sign in to continue your fragrance journey.";
+  formTitle.textContent = isSignup ? "Create Account" : "Welcome Back";
+  formSubtitle.textContent = isSignup
+    ? "Begin your fragrance journey with us."
+    : "Sign in to continue your journey.";
 
-  switchText.innerHTML = signup
+  submitBtn.textContent = isSignup ? "CREATE ACCOUNT" : "SIGN IN";
+
+  switchText.innerHTML = isSignup
     ? 'Already have an account? <button type="button" id="switchBtn">Sign in</button>'
     : 'New to SCENT LIKE HER? <button type="button" id="switchBtn">Create account</button>';
-
-  document.getElementById("switchBtn").addEventListener("click", () => {
-    setMode(!isSignup);
-  });
-
-  showMessage("");
-  form.reset();
-  setLoading(false);
 }
 
-signupTab.addEventListener("click", () => setMode(true));
-loginTab.addEventListener("click", () => setMode(false));
-
-switchBtn.addEventListener("click", () => setMode(false));
-
-/* ==================================
-   9. PASSWORD VISIBILITY
-================================== */
-
-document.querySelectorAll(".show-password").forEach(button => {
-  button.addEventListener("click", () => {
-    const target = document.getElementById(button.dataset.target);
-
-    const showing = target.type === "text";
-    target.type = showing ? "password" : "text";
-
-    button.textContent = showing ? "SHOW" : "HIDE";
-  });
+// SWITCH BUTTON - EVENT DELEGATION
+switchText.addEventListener("click", (event) => {
+  if (event.target.id === "switchBtn") {
+    setMode(mode === "signup" ? "signin" : "signup");
+  }
 });
 
-/* ==================================
-   10. ERROR HANDLING
-================================== */
+signUpTab.addEventListener("click", () => setMode("signup"));
+signInTab.addEventListener("click", () => setMode("signin"));
 
-function firebaseError(error) {
+// PASSWORD VISIBILITY
+passwordToggle.addEventListener("click", () => {
+  const isHidden = password.type === "password";
+  password.type = isHidden ? "text" : "password";
+  passwordToggle.textContent = isHidden ? "HIDE" : "SHOW";
+});
+
+// FRIENDLY FIREBASE ERRORS
+function friendlyError(error) {
   const errors = {
     "auth/email-already-in-use":
-      "An account already exists with this email. Please sign in.",
+      "An account already exists with this email. Please sign in instead.",
 
     "auth/invalid-email":
       "Please enter a valid email address.",
@@ -184,174 +151,154 @@ function firebaseError(error) {
     "auth/weak-password":
       "Your password must be at least 6 characters.",
 
-    "auth/invalid-credential":
-      "Incorrect email or password. Please try again.",
-
     "auth/user-not-found":
-      "No account found with this email address.",
+      "No account was found with this email.",
 
     "auth/wrong-password":
       "Incorrect password. Please try again.",
+
+    "auth/invalid-credential":
+      "The email or password is incorrect.",
 
     "auth/popup-closed-by-user":
       "Google sign-in was cancelled.",
 
     "auth/popup-blocked":
-      "Your browser blocked the Google sign-in window.",
-
-    "auth/unauthorized-domain":
-      "This website domain is not authorized in Firebase.",
-
-    "auth/network-request-failed":
-      "Network error. Please check your internet connection.",
+      "Your browser blocked the Google sign-in popup. Please allow popups and try again.",
 
     "auth/account-exists-with-different-credential":
-      "An account already exists with another sign-in method."
+      "An account already exists using another sign-in method.",
+
+    "auth/unauthorized-domain":
+      "This website is not authorized in Firebase. Add your Vercel domain to Firebase Authorized Domains.",
+
+    "auth/network-request-failed":
+      "Network error. Check your internet connection.",
+
+    "auth/too-many-requests":
+      "Too many attempts. Please wait and try again."
   };
 
-  return errors[error.code] ||
-    "Something went wrong. Please try again.";
+  return errors[error.code] || error.message || "Something went wrong. Please try again.";
 }
 
-/* ==================================
-   11. EMAIL SIGNUP / SIGNIN
-================================== */
-
-form.addEventListener("submit", async (event) => {
+// EMAIL SIGN UP / SIGN IN
+authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   if (busy) return;
 
-  const email = emailInput.value.trim();
-  const password = passwordInput.value;
+  clearMessage();
+
+  const userEmail = email.value.trim();
+  const userPassword = password.value;
 
   try {
-    if (!email || !password) {
-      showMessage("Please complete all required fields.");
-      return;
-    }
+    setBusy(true);
 
-    if (isSignup) {
-      const name = nameInput.value.trim();
-      const confirmPassword = confirmInput.value;
+    if (mode === "signup") {
+      const name = fullName.value.trim();
 
       if (!name) {
-        showMessage("Please enter your full name.");
-        return;
+        throw new Error("Please enter your full name.");
       }
 
-      if (password.length < 6) {
-        showMessage("Password must contain at least 6 characters.");
-        return;
+      if (userPassword.length < 6) {
+        throw new Error("Your password must be at least 6 characters.");
       }
 
-      if (password !== confirmPassword) {
-        showMessage("Your passwords do not match.");
-        return;
+      if (userPassword !== confirmPassword.value) {
+        throw new Error("Your passwords do not match.");
       }
 
-      setLoading(true, "CREATING ACCOUNT...");
-
-      const result = await createUserWithEmailAndPassword(
+      const credential = await createUserWithEmailAndPassword(
         auth,
-        email,
-        password
+        userEmail,
+        userPassword
       );
 
-      await updateProfile(result.user, {
+      await updateProfile(credential.user, {
         displayName: name
       });
 
-      showMessage("Your account has been created successfully!", "success");
+      showMessage("Account created successfully. Redirecting...", "success");
 
     } else {
-      setLoading(true, "SIGNING IN...");
-
       await setPersistence(
         auth,
-        remember.checked
+        rememberMe.checked
           ? browserLocalPersistence
           : browserSessionPersistence
       );
 
       await signInWithEmailAndPassword(
         auth,
-        email,
-        password
+        userEmail,
+        userPassword
       );
 
-      showMessage("Welcome back!", "success");
+      showMessage("Welcome back. Redirecting...", "success");
     }
 
-    setTimeout(redirectToLanding, 1200);
+    setTimeout(() => {
+      window.location.replace(LANDING_URL);
+    }, 900);
 
   } catch (error) {
-    console.error("Authentication error:", error);
-    showMessage(firebaseError(error));
-    setLoading(false);
+    showMessage(friendlyError(error));
+  } finally {
+    setBusy(false);
   }
 });
 
-/* ==================================
-   12. GOOGLE AUTHENTICATION
-================================== */
-
+// GOOGLE SIGN IN
 googleBtn.addEventListener("click", async () => {
   if (busy) return;
 
+  clearMessage();
+
   try {
-    setLoading(true, "CONNECTING TO GOOGLE...");
+    setBusy(true);
 
-    const result = await signInWithPopup(
-      auth,
-      googleProvider
-    );
+    await signInWithPopup(auth, googleProvider);
 
-    if (result.user) {
-      showMessage("Google authentication successful!", "success");
-      setTimeout(redirectToLanding, 1000);
-    }
+    showMessage("Google sign-in successful. Redirecting...", "success");
+
+    setTimeout(() => {
+      window.location.replace(LANDING_URL);
+    }, 900);
 
   } catch (error) {
-    console.error("Google authentication error:", error);
-    showMessage(firebaseError(error));
-    setLoading(false);
+    showMessage(friendlyError(error));
+  } finally {
+    setBusy(false);
   }
 });
 
-/* ==================================
-   13. FORGOT PASSWORD
-================================== */
+// FORGOT PASSWORD
+forgotPassword.addEventListener("click", async () => {
+  clearMessage();
 
-forgotPassword.addEventListener("click", async (event) => {
-  event.preventDefault();
+  const userEmail = email.value.trim();
 
-  const email = emailInput.value.trim();
-
-  if (!email) {
+  if (!userEmail) {
     showMessage("Enter your email address first.");
-    emailInput.focus();
+    email.focus();
     return;
   }
 
   try {
-    await sendPasswordResetEmail(auth, email);
+    await sendPasswordResetEmail(auth, userEmail);
 
     showMessage(
-      "If an account exists for this email, a password reset link has been sent.",
+      "Password reset instructions have been sent to your email.",
       "success"
     );
 
   } catch (error) {
-    console.error(error);
-    showMessage(firebaseError(error));
+    showMessage(friendlyError(error));
   }
 });
 
-/* ==================================
-   14. INITIAL MODE
-================================== */
-
-setMode(true);
-
-```
+// INITIAL STATE
+setMode("signup");
