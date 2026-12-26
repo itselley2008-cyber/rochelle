@@ -1,0 +1,377 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f0e8">
+<title>SCENT LIKE HER | Create Your Account</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--cream:#f5f0e8;
+--beige:#e9dfd2;
+--brown:#382b24;
+--gold:#a98b66;
+--muted:#89796d;
+--line:rgba(56,43,36,.17);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+font-family:'DM Sans',sans-serif;
+background:var(--cream);
+color:var(--brown);
+min-height:100vh;
+}
+a{text-decoration:none;color:inherit}
+button,input{font:inherit}
+
+.page{
+min-height:100vh;
+display:grid;
+grid-template-columns:1fr 1fr;
+}
+
+/* IMAGE */
+.visual{
+position:relative;
+min-height:100vh;
+overflow:hidden;
+background:#d9c9b7;
+}
+.visual img{
+width:100%;height:100%;
+position:absolute;inset:0;
+object-fit:cover;
+animation:zoom 12s ease-in-out infinite alternate;
+}
+.visual:after{
+content:"";
+position:absolute;inset:0;
+background:linear-gradient(0deg,rgba(31,22,16,.65),transparent 75%);
+}
+@keyframes zoom{
+from{transform:scale(1)}
+to{transform:scale(1.09)}
+}
+.visual-brand{
+position:absolute;z-index:2;
+left:10%;bottom:12%;color:white;
+}
+.visual-brand small{
+font-size:9px;letter-spacing:4px;
+}
+.visual-brand h2{
+font-family:'Playfair Display',serif;
+font-size:clamp(45px,6vw,80px);
+font-weight:400;line-height:1.05;
+margin:25px 0;
+}
+.visual-brand h2 em{color:#ddc4a5}
+.visual-brand p{
+font-size:10px;letter-spacing:2px;
+line-height:2;color:#eee2d5;
+}
+
+/* FORM SIDE */
+.form-side{
+display:flex;align-items:center;
+justify-content:center;
+padding:60px 8%;
+position:relative;
+}
+.back{
+position:absolute;top:35px;left:8%;
+font-size:10px;letter-spacing:2px;
+text-transform:uppercase;
+transition:.3s;
+}
+.back:hover{color:var(--gold)}
+.card{
+width:100%;max-width:410px;
+animation:enter .9s ease both;
+}
+@keyframes enter{
+from{opacity:0;transform:translateY(25px)}
+to{opacity:1;transform:translateY(0)}
+}
+.brand{
+text-align:center;
+margin-bottom:38px;
+}
+.brand h1{
+font-family:'Playfair Display',serif;
+font-size:27px;font-weight:400;
+letter-spacing:5px;
+}
+.brand h1 span{color:var(--gold)}
+.brand p{
+font-size:8px;letter-spacing:4px;
+color:var(--muted);margin-top:12px;
+}
+.heading{text-align:center;margin-bottom:30px}
+.heading h2{
+font-family:'Playfair Display',serif;
+font-weight:400;font-size:38px;
+}
+.heading h2 em{color:var(--gold)}
+.heading p{
+font-size:11px;color:var(--muted);
+margin-top:12px;
+line-height:1.8;
+}
+
+/* MODE SWITCH */
+.tabs{
+display:grid;grid-template-columns:1fr 1fr;
+border-bottom:1px solid var(--line);
+margin-bottom:27px;
+}
+.tab{
+padding:14px 5px;background:none;border:0;
+font-size:9px;letter-spacing:2px;
+color:var(--muted);position:relative;
+}
+.tab.active{color:var(--brown)}
+.tab.active:after{
+content:"";position:absolute;
+bottom:-1px;left:0;width:100%;
+height:2px;background:var(--gold);
+}
+
+/* INPUTS */
+.field{margin-bottom:18px}
+.field label{
+display:block;font-size:9px;
+letter-spacing:2px;margin-bottom:10px;
+text-transform:uppercase;
+}
+.field input{
+width:100%;height:49px;
+padding:0 15px;
+border:1px solid var(--line);
+background:rgba(255,255,255,.32);
+outline:none;color:var(--brown);
+font-size:12px;
+transition:.3s;
+}
+.field input:focus{
+border-color:var(--gold);
+background:var(--white);
+}
+.field input::placeholder{color:#aa9b8e}
+.password-wrap{position:relative}
+.password-wrap input{padding-right:65px}
+.show-password{
+position:absolute;right:13px;top:50%;
+transform:translateY(-50%);
+border:0;background:none;
+font-size:9px;color:var(--gold);
+letter-spacing:1px;
+}
+.options{
+display:flex;justify-content:space-between;
+align-items:center;margin:5px 0 23px;
+font-size:10px;color:var(--muted);
+}
+.options a{color:var(--gold)}
+.remember{
+display:flex;align-items:center;gap:7px;
+}
+.remember input{accent-color:var(--gold)}
+
+/* BUTTONS */
+.main-btn{
+width:100%;height:51px;
+border:1px solid var(--brown);
+background:var(--brown);color:white;
+font-size:9px;letter-spacing:3px;
+transition:.35s;
+}
+.main-btn:hover{
+background:transparent;color:var(--brown);
+}
+.main-btn:disabled{opacity:.6;cursor:wait}
+.separator{
+display:flex;align-items:center;
+gap:15px;margin:24px 0;
+color:var(--muted);font-size:9px;
+letter-spacing:2px;
+}
+.separator:before,.separator:after{
+content:"";height:1px;
+background:var(--line);flex:1;
+}
+.google-btn{
+width:100%;height:49px;
+border:1px solid var(--line);
+background:transparent;color:var(--brown);
+display:flex;align-items:center;
+justify-content:center;gap:12px;
+font-size:10px;letter-spacing:1px;
+transition:.3s;
+}
+.google-btn:hover{
+background:var(--beige);
+border-color:var(--gold);
+}
+.google-icon{font-weight:700;font-size:16px}
+.message{
+font-size:10px;line-height:1.7;
+margin:15px 0;text-align:center;
+min-height:15px;
+}
+.message.error{color:#a34c40}
+.message.success{color:#66805c}
+.switch{
+text-align:center;font-size:10px;
+color:var(--muted);margin-top:27px;
+}
+.switch button{
+background:none;border:0;
+color:var(--gold);font-weight:600;
+}
+.terms{
+text-align:center;font-size:9px;
+line-height:1.8;color:var(--muted);
+margin-top:30px;
+}
+.terms a{color:var(--gold)}
+.footer{
+position:absolute;bottom:18px;
+font-size:8px;letter-spacing:2px;
+color:var(--muted);text-align:center;
+}
+
+/* RESPONSIVE */
+@media(max-width:850px){
+.page{grid-template-columns:1fr}
+.visual{min-height:300px;height:34vh}
+.visual-brand{bottom:25px;left:8%}
+.visual-brand h2{font-size:43px;margin:10px 0}
+.visual-brand p{font-size:8px}
+.form-side{min-height:650px;padding:85px 8% 70px}
+.back{top:25px}
+.footer{display:none}
+}
+@media(max-width:480px){
+.visual{height:270px;min-height:270px}
+.visual-brand h2{font-size:38px}
+.form-side{padding:75px 7% 55px}
+.heading h2{font-size:33px}
+.brand h1{font-size:24px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="page">
+
+<!-- LEFT IMAGE -->
+<section class="visual">
+<img src="https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1200&q=90" alt="Luxury perfume">
+<div class="visual-brand">
+<small>THE ART OF BEING HER</small>
+<h2>Leave a scent.<br><em>Tell a story.</em></h2>
+<p>YOUR STORY. YOUR SCENT. YOUR SIGNATURE.</p>
+</div>
+</section>
+
+<!-- RIGHT FORM -->
+<section class="form-side">
+
+<a href="YOUR_LANDING_PAGE_URL" class="back">← BACK TO HOME</a>
+
+<div class="card">
+
+<div class="brand">
+<h1>SCENT <span>LIKE</span> HER.</h1>
+<p>TIMELESS · FEMININE · UNFORGETTABLE</p>
+</div>
+
+<div class="heading">
+<h2 id="formTitle">Create your <em>account.</em></h2>
+<p id="formSubtitle">Enter your details and become part of our story.</p>
+</div>
+
+<div class="tabs">
+<button class="tab active" id="signupTab">SIGN UP</button>
+<button class="tab" id="loginTab">SIGN IN</button>
+</div>
+
+<form id="authForm">
+
+<div class="field" id="nameField">
+<label for="name">Full Name</label>
+<input id="name" type="text" placeholder="Your full name" autocomplete="name">
+</div>
+
+<div class="field">
+<label for="email">Email Address</label>
+<input id="email" type="email" placeholder="Your email address" required autocomplete="email">
+</div>
+
+<div class="field">
+<label for="password">Password</label>
+<div class="password-wrap">
+<input id="password" type="password" placeholder="Enter your password" required minlength="6" autocomplete="new-password">
+<button type="button" class="show-password" data-target="password">SHOW</button>
+</div>
+</div>
+
+<div class="field" id="confirmField">
+<label for="confirmPassword">Confirm Password</label>
+<div class="password-wrap">
+<input id="confirmPassword" type="password" placeholder="Confirm your password" autocomplete="new-password">
+<button type="button" class="show-password" data-target="confirmPassword">SHOW</button>
+</div>
+</div>
+
+<div class="options" id="loginOptions" style="display:none">
+<label class="remember">
+<input type="checkbox" id="remember"> Remember me
+</label>
+<a href="#" id="forgotPassword">Forgot password?</a>
+</div>
+
+<button class="main-btn" id="submitBtn" type="submit">
+CREATE ACCOUNT →
+</button>
+
+</form>
+
+<div class="separator">OR CONTINUE WITH</div>
+
+<button class="google-btn" id="googleBtn" type="button">
+<span class="google-icon">G</span>
+CONTINUE WITH GOOGLE
+</button>
+
+<div class="message" id="message" aria-live="polite"></div>
+
+<p class="switch" id="switchText">
+Already have an account?
+<button type="button" id="switchBtn">Sign in</button>
+</p>
+
+<p class="terms">
+By continuing, you agree to our
+<a href="#">Terms of Service</a> and
+<a href="#">Privacy Policy</a>.
+</p>
+
+</div>
+
+<div class="footer">SCENT LIKE HER © 2026 · ALL RIGHTS RESERVED</div>
+</section>
+</div>
+
+<script type="module" src="./script.js"></script>
+</body>
+</html>
+```
